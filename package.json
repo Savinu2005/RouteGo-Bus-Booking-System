@@ -1,0 +1,8 @@
+{
+  "name": "routego-bus-booking",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vanilla JS + Bootstrap bus booking frontend for the iCD121 FreeProject API",
+  "scripts": {"start": "node server.js", "test": "node tests/demo.test.js"},
+  "engines": {"node": ">=18"}
+}
