@@ -1,0 +1,24 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const m=new Map(),localStorage={getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};
+const sandbox={window:{},localStorage,URL,console,Date,AbortController,setTimeout,clearTimeout};
+vm.createContext(sandbox);vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'../js/api.js'),'utf8'),sandbox);
+const A=sandbox.window.RouteAPI;A.setMode('demo');const req=A.request;
+(async()=>{
+const loc=await req('GetBusLocations');assert.equal(loc.length,6);
+const rows=await req('searchBus',{fromLocation:2,toLocation:1,travelDate:A.today()});assert.equal(rows.length,2);
+const user=await req('login',{},'POST',{userName:'customer',password:'demo123'});assert.equal(user.role,'Customer');assert.equal(user.password,undefined);
+const s=rows[0];assert.equal((await req('getBookedSeats',{shceduleId:s.scheduleId})).length,0);
+const payload={custId:user.userId,scheduleId:s.scheduleId,bookingDate:new Date().toISOString(),BusBookingPassengers:[{passengerName:'Test Passenger',age:25,gender:'Other',seatNo:1}]};
+const b=await req('PostBusBooking',{},'POST',payload);assert.ok(b.bookingId);
+assert.equal((await req('getBookedSeats',{shceduleId:s.scheduleId}))[0],1);
+await assert.rejects(()=>req('PostBusBooking',{},'POST',payload),/no longer available/);
+assert.equal((await req('GetAllBusBookings',{vendorId:s.vendorId})).length,1);
+await req('DeleteBusBooking',{id:b.bookingId},'DELETE');assert.equal((await req('getBookedSeats',{shceduleId:s.scheduleId})).length,0);
+const newLoc=await req('PostBusLocation',{},'POST',{locationName:'Test city',code:'TST'});assert.ok(newLoc.locationId);
+await req('PutBusLocation',{id:newLoc.locationId},'PUT',{locationName:'Updated city',code:'TST'});
+assert.equal((await req('GetBusLocationById',{id:newLoc.locationId})).locationName,'Updated city');
+await req('DeleteBusLocation',{id:newLoc.locationId},'DELETE');assert.equal((await req('GetBusLocationById',{id:newLoc.locationId})),undefined);
+assert.equal(A.unpack({result:true,data:[1]})[0],1);assert.throws(()=>A.unpack({result:false,message:'Rejected'}),/Rejected/);
+console.log('PASS: demo search, login, booking, conflict prevention, cancellation, location CRUD, API wrapper');
+})().catch(e=>{console.error(e);process.exitCode=1;});
