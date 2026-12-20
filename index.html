@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RouteGo — Bus booking</title>
+<link rel="stylesheet" href="assets/bootstrap.min.css"><link rel="stylesheet" href="assets/style.css">
+<script defer src="js/api.js"></script><script defer src="js/app.js"></script>
+</head>
+<body>
+<header class="topbar"><div class="container-xl nav-wrap">
+<a class="brand" href="#search" aria-label="RouteGo home"><span class="brand-icon">↗</span>Route<span>Go</span></a>
+<nav aria-label="Main navigation"><a href="#search" data-page="search">Find buses</a><a href="#tickets" data-page="tickets">My tickets</a><a href="#admin" data-page="admin">Operator console</a></nav>
+<div class="nav-actions"><button id="modeToggle" class="mode live" type="button" aria-label="Switch between live and demo data"><span class="dot"></span><span id="modeLabel">Live API</span> <span>⌄</span></button><button class="btn btn-primary btn-sm" id="accountBtn">Sign in</button></div>
+</div></header>
+<div id="alert" role="status" aria-live="polite"></div>
+<main id="main" class="container-xl" tabindex="-1"></main>
+<footer><div class="container-xl footer-wrap"><span class="brand footer-brand">Route<span>Go</span></span><span>Bus booking · iCD121 coursework</span><a href="#help">API information & help</a></div></footer>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="modal-top"><h2 id="modalTitle"></h2><button id="modalClose" type="button" class="close-x" aria-label="Close">×</button></div><div id="modalBody"></div></dialog>
+</body></html>
